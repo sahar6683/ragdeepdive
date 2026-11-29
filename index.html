@@ -1,0 +1,1305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The RAG Deep Dive: Tracing the Evolution of Search - Part 1</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-midnight: #0B0813;
+      --bg-slate: #161224;
+      --bg-slate-light: #1F1A33;
+      --pink: #FF2A85;
+      --pink-glow: rgba(255, 42, 133, 0.35);
+      --purple: #8570FF;
+      --purple-glow: rgba(133, 112, 255, 0.3);
+      --emerald: #10B981;
+      --emerald-glow: rgba(16, 185, 129, 0.25);
+      --amber: #F59E0B;
+      --amber-glow: rgba(245, 158, 11, 0.25);
+      --text-main: #F3F0FF;
+      --text-muted: #9E96B8;
+      --border: rgba(133, 112, 255, 0.2);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: var(--bg-midnight);
+      color: var(--text-main);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.65;
+      background-image: 
+        radial-gradient(circle at 15% 10%, rgba(255, 42, 133, 0.08), transparent 35%),
+        radial-gradient(circle at 85% 30%, rgba(133, 112, 255, 0.08), transparent 40%),
+        linear-gradient(rgba(133, 112, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(133, 112, 255, 0.03) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+    }
+
+    h1, h2, h3, h4 {
+      font-family: 'Space Grotesk', sans-serif;
+      letter-spacing: -0.02em;
+    }
+
+    code, .mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Sticky Timeline Nav */
+    .timeline-nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(11, 8, 19, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 0.75rem 1rem;
+    }
+
+    .timeline-inner {
+      max-width: 1040px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .timeline-inner::-webkit-scrollbar { display: none; }
+
+    .nav-step {
+      text-decoration: none;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 0.4rem 0.75rem;
+      border-radius: 999px;
+      white-space: nowrap;
+      transition: all 0.25s ease;
+      border: 1px solid transparent;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .nav-step:hover {
+      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .nav-step.active {
+      color: #fff;
+      background: rgba(255, 42, 133, 0.15);
+      border-color: var(--pink);
+      box-shadow: 0 0 14px var(--pink-glow);
+    }
+
+    .nav-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--text-muted);
+      transition: background 0.25s;
+    }
+
+    .nav-step.active .nav-dot {
+      background: var(--pink);
+      box-shadow: 0 0 8px var(--pink);
+    }
+
+    /* Layout */
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 0 1.5rem;
+    }
+
+    section {
+      padding: 5rem 0;
+      border-bottom: 1px solid rgba(133, 112, 255, 0.1);
+    }
+
+    /* Hero */
+    .hero {
+      padding: 5.5rem 0 4rem;
+      text-align: center;
+    }
+
+    .badge {
+      display: inline-block;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--pink);
+      background: rgba(255, 42, 133, 0.12);
+      border: 1px solid rgba(255, 42, 133, 0.4);
+      padding: 0.35rem 0.9rem;
+      border-radius: 999px;
+      margin-bottom: 1.25rem;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.1rem, 5vw, 3.4rem);
+      line-height: 1.15;
+      margin-bottom: 1.25rem;
+      background: linear-gradient(135deg, #FFFFFF 40%, #FF2A85 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero p.subtitle {
+      font-size: clamp(1.05rem, 2.2vw, 1.25rem);
+      color: var(--text-muted);
+      max-width: 700px;
+      margin: 0 auto 2rem;
+    }
+
+    /* Section Headers */
+    .section-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      color: var(--pink);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 0.4rem;
+      display: block;
+    }
+
+    .section-title {
+      font-size: clamp(1.6rem, 3.5vw, 2.2rem);
+      margin-bottom: 1rem;
+    }
+
+    .section-desc {
+      color: var(--text-muted);
+      max-width: 760px;
+      margin-bottom: 2rem;
+    }
+
+    /* Cards & Lab Containers */
+    .lab-card {
+      background: var(--bg-slate);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.75rem;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+    }
+
+    .lab-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    }
+
+    .lab-title {
+      font-size: 1.05rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .lab-title::before {
+      content: '';
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--pink);
+      box-shadow: 0 0 10px var(--pink);
+    }
+
+    /* Buttons */
+    .btn {
+      font-family: 'Inter', sans-serif;
+      font-weight: 600;
+      font-size: 0.9rem;
+      padding: 0.65rem 1.25rem;
+      border-radius: 10px;
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .btn-pink {
+      background: var(--pink);
+      color: #fff;
+      box-shadow: 0 4px 18px var(--pink-glow);
+    }
+
+    .btn-pink:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 24px rgba(255, 42, 133, 0.55);
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--text-main);
+      border: 1px solid var(--border);
+    }
+
+    .btn-outline:hover, .btn-outline.active {
+      border-color: var(--pink);
+      background: rgba(255, 42, 133, 0.14);
+      color: #fff;
+    }
+
+    .btn-amber {
+      background: rgba(245, 158, 11, 0.15);
+      color: var(--amber);
+      border: 1px solid var(--amber);
+    }
+
+    .btn-amber:hover {
+      background: rgba(245, 158, 11, 0.28);
+    }
+
+    /* Scene 1: Library Shelf */
+    .query-box {
+      background: rgba(11, 8, 19, 0.65);
+      border-left: 3px solid var(--pink);
+      padding: 1rem 1.25rem;
+      border-radius: 8px;
+      margin-bottom: 1.5rem;
+      font-size: 0.95rem;
+    }
+
+    .shelf-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1rem;
+    }
+
+    .book-card {
+      background: var(--bg-slate-light);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 1.25rem;
+      transition: all 0.35s ease;
+      position: relative;
+    }
+
+    .book-card h4 {
+      font-size: 1.05rem;
+      margin-bottom: 0.25rem;
+    }
+
+    .book-author {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-bottom: 0.75rem;
+    }
+
+    .book-note {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .rel-badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 600;
+      padding: 0.25rem 0.6rem;
+      border-radius: 6px;
+      margin-bottom: 0.75rem;
+      opacity: 0;
+      transform: translateY(-4px);
+      transition: all 0.35s ease;
+    }
+
+    .scanned .rel-badge {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .scanned .book-high {
+      border-color: var(--emerald);
+      box-shadow: 0 0 20px var(--emerald-glow);
+    }
+    .book-high .rel-badge {
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--emerald);
+      border: 1px solid var(--emerald);
+    }
+
+    .scanned .book-med {
+      border-color: var(--amber);
+      box-shadow: 0 0 16px var(--amber-glow);
+    }
+    .book-med .rel-badge {
+      background: rgba(245, 158, 11, 0.15);
+      color: var(--amber);
+      border: 1px solid var(--amber);
+    }
+
+    .scanned .book-low {
+      opacity: 0.55;
+    }
+    .book-low .rel-badge {
+      background: rgba(158, 150, 184, 0.15);
+      color: var(--text-muted);
+      border: 1px solid var(--text-muted);
+    }
+
+    /* Scene 2: Inverted Index */
+    .split-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+    }
+
+    @media (max-width: 720px) {
+      .split-grid { grid-template-columns: 1fr; }
+    }
+
+    .doc-item {
+      background: var(--bg-slate-light);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      padding: 0.9rem 1rem;
+      margin-bottom: 0.75rem;
+      transition: all 0.2s ease;
+    }
+
+    .doc-item.doc-highlight {
+      border-color: var(--pink);
+      box-shadow: 0 0 15px var(--pink-glow);
+    }
+
+    .doc-id {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      color: var(--purple);
+      font-weight: 600;
+      margin-bottom: 0.25rem;
+    }
+
+    .doc-token {
+      display: inline-block;
+      padding: 0.1rem 0.35rem;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: all 0.2s;
+      margin-right: 0.15rem;
+    }
+
+    .doc-token:hover, .doc-token.active {
+      background: var(--pink);
+      color: #fff;
+      font-weight: 600;
+      box-shadow: 0 0 10px var(--pink-glow);
+    }
+
+    .index-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    .index-table th {
+      text-align: left;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      padding: 0.5rem 0.75rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .index-row {
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .index-row td {
+      padding: 0.5rem 0.75rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .index-row:hover, .index-row.active {
+      background: rgba(255, 42, 133, 0.16);
+    }
+
+    .index-row.active td:first-child {
+      color: var(--pink);
+      font-weight: 700;
+    }
+
+    .pointer-pill {
+      display: inline-block;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      background: rgba(133, 112, 255, 0.18);
+      color: var(--purple);
+      padding: 0.15rem 0.45rem;
+      border-radius: 5px;
+      margin-right: 0.25rem;
+    }
+
+    /* Scene 3: Boolean Playground */
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: center;
+      margin-bottom: 1.25rem;
+    }
+
+    select.cyber-select {
+      background: var(--bg-midnight);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      padding: 0.6rem 0.9rem;
+      border-radius: 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.88rem;
+      outline: none;
+    }
+
+    select.cyber-select:focus {
+      border-color: var(--pink);
+    }
+
+    .bool-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 0.9rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .bool-card {
+      background: var(--bg-slate-light);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      padding: 1rem;
+      transition: all 0.25s ease;
+    }
+
+    .bool-card.matched {
+      border-color: var(--emerald);
+      box-shadow: 0 0 18px var(--emerald-glow);
+    }
+
+    .bool-card.dimmed {
+      opacity: 0.32;
+    }
+
+    .match-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      padding: 0.2rem 0.5rem;
+      border-radius: 5px;
+      float: right;
+    }
+
+    .matched .match-tag {
+      background: rgba(16, 185, 129, 0.18);
+      color: var(--emerald);
+      border: 1px solid var(--emerald);
+    }
+
+    .dimmed .match-tag {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-muted);
+    }
+
+    .callout {
+      background: rgba(245, 158, 11, 0.08);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      border-radius: 10px;
+      padding: 0.9rem 1.1rem;
+      font-size: 0.88rem;
+      color: #FDE68A;
+    }
+
+    /* Scene 4: TF-IDF Visualizer */
+    .bar-group {
+      margin-bottom: 1.15rem;
+    }
+
+    .bar-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      margin-bottom: 0.35rem;
+    }
+
+    .bar-track {
+      height: 14px;
+      background: var(--bg-midnight);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .bar-tf { background: linear-gradient(90deg, #624DE3, var(--purple)); }
+    .bar-idf { background: linear-gradient(90deg, #C81D66, var(--pink)); }
+    .bar-total { background: linear-gradient(90deg, var(--purple), var(--pink)); }
+
+    .score-display {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--pink);
+    }
+
+    /* Scene 5: BM25 Lab */
+    .slider-wrap {
+      margin-bottom: 1.5rem;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--pink);
+      cursor: pointer;
+    }
+
+    .svg-box {
+      background: var(--bg-midnight);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .legend {
+      display: flex;
+      gap: 1.25rem;
+      font-size: 0.82rem;
+      margin-bottom: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .swatch {
+      width: 12px;
+      height: 4px;
+      border-radius: 2px;
+    }
+
+    .length-compare {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+
+    @media (max-width: 600px) {
+      .length-compare { grid-template-columns: 1fr; }
+    }
+
+    .len-box {
+      background: var(--bg-slate-light);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      padding: 1rem;
+    }
+
+    /* Scene 6: Mismatch & Teaser */
+    .search-bar-wrap {
+      display: flex;
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+      flex-wrap: wrap;
+    }
+
+    .search-input {
+      flex: 1;
+      min-width: 220px;
+      background: var(--bg-midnight);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 0.75rem 1rem;
+      border-radius: 10px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--pink);
+      box-shadow: 0 0 12px var(--pink-glow);
+    }
+
+    .excerpt-box {
+      background: var(--bg-midnight);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      padding: 1.1rem;
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      margin-bottom: 1rem;
+    }
+
+    .alert-box {
+      padding: 1rem 1.2rem;
+      border-radius: 10px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.85rem;
+      display: none;
+    }
+
+    .alert-mismatch {
+      display: block;
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid var(--amber);
+      color: var(--amber);
+    }
+
+    .alert-found {
+      display: block;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid var(--emerald);
+      color: var(--emerald);
+    }
+
+    .teaser-card {
+      margin-top: 2.5rem;
+      background: linear-gradient(135deg, rgba(255, 42, 133, 0.15), rgba(133, 112, 255, 0.15));
+      border: 1px solid var(--pink);
+      border-radius: 16px;
+      padding: 2rem;
+      text-align: center;
+      box-shadow: 0 0 30px rgba(255, 42, 133, 0.15);
+    }
+
+    footer {
+      text-align: center;
+      padding: 2.5rem 1rem;
+      color: var(--text-muted);
+      font-size: 0.82rem;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Sticky Evolution Timeline -->
+  <nav class="timeline-nav" aria-label="Evolution Timeline">
+    <div class="timeline-inner">
+      <a href="#scene-1" class="nav-step active"><span class="nav-dot"></span>1. Library</a>
+      <a href="#scene-2" class="nav-step"><span class="nav-dot"></span>2. Inverted Index</a>
+      <a href="#scene-3" class="nav-step"><span class="nav-dot"></span>3. Boolean</a>
+      <a href="#scene-4" class="nav-step"><span class="nav-dot"></span>4. TF-IDF</a>
+      <a href="#scene-5" class="nav-step"><span class="nav-dot"></span>5. BM25</a>
+      <a href="#scene-6" class="nav-step"><span class="nav-dot"></span>6. The Limit</a>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <header class="hero container">
+    <span class="badge">Flying Higher AI // Part 1</span>
+    <h1>The RAG Deep Dive: Tracing the Evolution of Search - Part 1</h1>
+    <p class="subtitle">
+      Understanding the history of information retrieval, from early keyword matching to the algorithms still used in RAG today.
+    </p>
+    <a href="#scene-1" class="btn btn-pink">Start the Evolution ↓</a>
+  </header>
+
+  <main class="container">
+
+    <!-- SCENE 1: LIBRARY ERA -->
+    <section id="scene-1">
+      <span class="section-tag">01 // Before AI</span>
+      <h2 class="section-title">The Library Era of Information Retrieval</h2>
+      <p class="section-desc">
+        <strong>Information Retrieval (IR)</strong> is the process of finding relevant documents from a large collection in response to a user's query—not generating new answers. Decades ago, you searched physical shelves organized by categories like the Dewey Decimal Classification.
+      </p>
+
+      <div class="lab-card" id="library-lab">
+        <div class="lab-header">
+          <div class="lab-title">The Cognitive Science Shelf</div>
+          <button class="btn btn-pink" id="scan-shelf-btn">Scan Shelf for Relevance</button>
+        </div>
+
+        <div class="query-box">
+          <strong>Research Question:</strong> "Why do our minds naturally default to whatever feels familiar and effortless, and avoid heavy mental strain?"
+        </div>
+
+        <div class="shelf-grid">
+          <div class="book-card book-high">
+            <span class="rel-badge">HIGHLY RELEVANT</span>
+            <h4>Thinking, Fast and Slow</h4>
+            <div class="book-author">Daniel Kahneman</div>
+            <p class="book-note">Directly breaks down how our brains rely on fast, automatic thinking versus slow, effortful analysis.</p>
+          </div>
+          <div class="book-card book-med">
+            <span class="rel-badge">RELEVANT</span>
+            <h4>How the Mind Works</h4>
+            <div class="book-author">Steven Pinker</div>
+            <p class="book-note">Gives useful background on human cognition and decision-making, though with a much broader scope.</p>
+          </div>
+          <div class="book-card book-low">
+            <span class="rel-badge">LESS RELEVANT</span>
+            <h4>The Language Instinct</h4>
+            <div class="book-author">Steven Pinker</div>
+            <p class="book-note">Falls under cognitive science, but focuses on how humans acquire and use language.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCENE 2: INVERTED INDEX -->
+    <section id="scene-2">
+      <span class="section-tag">02 // Organizing Digital Text</span>
+      <h2 class="section-title">The Inverted Index</h2>
+      <p class="section-desc">
+        Instead of scanning every digital book from start to finish, engineers built the <strong>Inverted Index</strong>—like the index at the back of a textbook. It keeps a list of every word and points directly to the books where it appears.
+      </p>
+
+      <div class="lab-card">
+        <div class="lab-header">
+          <div class="lab-title">Click-to-Trace Index (Hover or click any word)</div>
+          <button class="btn btn-outline" id="clear-index-btn">Reset Highlight</button>
+        </div>
+
+        <div class="split-grid">
+          <div>
+            <h4 style="margin-bottom: 0.75rem; font-size: 0.9rem; color: var(--text-muted);">4 Simplified Books</h4>
+            <div id="books-container"></div>
+          </div>
+          <div>
+            <h4 style="margin-bottom: 0.75rem; font-size: 0.9rem; color: var(--text-muted);">Inverted Index Table</h4>
+            <table class="index-table">
+              <thead>
+                <tr>
+                  <th>Term</th>
+                  <th>Books Containing It</th>
+                </tr>
+              </thead>
+              <tbody id="index-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCENE 3: BOOLEAN RETRIEVAL -->
+    <section id="scene-3">
+      <span class="section-tag">03 // Exact Logic</span>
+      <h2 class="section-title">Boolean Retrieval Playground</h2>
+      <p class="section-desc">
+        Powered by the inverted index, <strong>Boolean Retrieval</strong> used simple logic (<code>AND</code>, <code>OR</code>, <code>NOT</code>) to match exact keywords. Fast and simple—but with one major flaw.
+      </p>
+
+      <div class="lab-card">
+        <div class="lab-header">
+          <div class="lab-title">Live Boolean Query Builder</div>
+          <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+            <button class="btn btn-outline bool-preset" data-t1="bias" data-op="AND" data-t2="shapes">bias AND shapes</button>
+            <button class="btn btn-outline bool-preset" data-t1="intuition" data-op="OR" data-t2="politics">intuition OR politics</button>
+            <button class="btn btn-outline bool-preset" data-t1="bias" data-op="NOT" data-t2="politics">bias NOT politics</button>
+          </div>
+        </div>
+
+        <div class="controls-row">
+          <select id="bool-t1" class="cyber-select"></select>
+          <select id="bool-op" class="cyber-select" style="border-color: var(--pink); color: var(--pink);">
+            <option value="AND">AND</option>
+            <option value="OR">OR</option>
+            <option value="NOT">NOT</option>
+          </select>
+          <select id="bool-t2" class="cyber-select"></select>
+        </div>
+
+        <div class="bool-grid" id="bool-results"></div>
+
+        <div class="callout">
+          <strong>The Flaw:</strong> Notice how every matching book gets the exact same flat <code>MATCH</code> badge. Boolean Retrieval cannot rank which book is <em>more</em> relevant—mentioning a word once on the last page is treated the same as mentioning it 50 times.
+        </div>
+      </div>
+    </section>
+
+    <!-- SCENE 4: TF-IDF -->
+    <section id="scene-4">
+      <span class="section-tag">04 // Scoring Relevance</span>
+      <h2 class="section-title">TF-IDF Visualizer</h2>
+      <p class="section-desc">
+        To rank documents, researchers introduced <strong>TF-IDF</strong> (Term Frequency–Inverse Document Frequency). It balances how often a word appears in one document (<strong>TF</strong>) against how rare that word is across the whole library (<strong>IDF</strong>).
+      </p>
+
+      <div class="lab-card">
+        <div class="lab-header">
+          <div class="lab-title">Rarity vs. Frequency Simulator</div>
+          <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+            <button class="btn btn-outline tfidf-word active" data-word="intuition">"intuition" (Rare)</button>
+            <button class="btn btn-outline tfidf-word" data-word="brain">"brain" (Common)</button>
+            <button class="btn btn-outline tfidf-word" data-word="the">"the" (Everywhere)</button>
+            <button class="btn btn-amber" id="spam-btn">Spam Keyword (50x)</button>
+          </div>
+        </div>
+
+        <div class="split-grid" style="align-items: center;">
+          <div>
+            <div class="bar-group">
+              <div class="bar-label">
+                <span><strong>TF</strong> (Term Frequency in Book)</span>
+                <span class="mono" id="tf-val">10 mentions</span>
+              </div>
+              <div class="bar-track"><div class="bar-fill bar-tf" id="tf-bar" style="width: 20%;"></div></div>
+            </div>
+
+            <div class="bar-group">
+              <div class="bar-label">
+                <span><strong>IDF</strong> (Rarity Across Library)</span>
+                <span class="mono" id="idf-val">High (2.40)</span>
+              </div>
+              <div class="bar-track"><div class="bar-fill bar-idf" id="idf-bar" style="width: 85%;"></div></div>
+            </div>
+
+            <div class="bar-group" style="margin-bottom: 0;">
+              <div class="bar-label">
+                <span><strong>Combined TF-IDF Score</strong></span>
+                <span class="mono" id="tfidf-formula">10 × 2.40</span>
+              </div>
+              <div class="bar-track"><div class="bar-fill bar-total" id="total-bar" style="width: 45%;"></div></div>
+            </div>
+          </div>
+
+          <div style="text-align: center; padding: 1rem; background: var(--bg-midnight); border-radius: 12px; border: 1px solid var(--border);">
+            <div style="font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.08em;">Relevance Score</div>
+            <div class="score-display" id="tfidf-score">24.0</div>
+            <p id="tfidf-insight" style="font-size: 0.84rem; color: var(--text-muted); margin-top: 0.5rem;">
+              Rare, specific words like "intuition" carry strong weight.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCENE 5: BM25 -->
+    <section id="scene-5">
+      <span class="section-tag">05 // Modern Lexical Search</span>
+      <h2 class="section-title">BM25 Interactive Lab</h2>
+      <p class="section-desc">
+        <strong>BM25 (Best Matching 25)</strong> upgraded TF-IDF and is still widely used in modern Hybrid RAG systems today—especially for exact SKUs, error codes, and catalog numbers. It fixes TF-IDF in two key ways: <strong>Term Frequency Saturation</strong> and <strong>Document Length Normalization</strong>.
+      </p>
+
+      <div class="lab-card">
+        <div class="lab-header">
+          <div class="lab-title">TF-IDF vs. BM25 Saturation Curve</div>
+          <span class="mono" style="color: var(--pink); font-size: 0.9rem;">Mentions: <strong id="bm25-tf-label">10</strong></span>
+        </div>
+
+        <div class="slider-wrap">
+          <input type="range" id="bm25-slider" min="1" max="50" value="10" />
+        </div>
+
+        <div class="svg-box">
+          <div class="legend">
+            <div class="legend-item"><span class="swatch" style="background: var(--amber);"></span> TF-IDF (Linear — keeps growing unfairly)</div>
+            <div class="legend-item"><span class="swatch" style="background: var(--pink);"></span> BM25 (Saturates — levels off naturally)</div>
+          </div>
+          <svg id="bm25-svg" viewBox="0 0 600 220" width="100%" height="220" style="overflow: visible;"></svg>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-top: 1.5rem;">
+          <h4 style="font-size: 0.95rem;">Document Length Normalization</h4>
+          <div style="display:flex; gap:0.5rem;">
+            <button class="btn btn-outline len-btn active" data-len="short">2-Page Article</button>
+            <button class="btn btn-outline len-btn" data-len="long">500-Page Book</button>
+          </div>
+        </div>
+
+        <div class="length-compare">
+          <div class="len-box">
+            <div style="font-size: 0.78rem; color: var(--text-muted);">TF-IDF Score (Ignores Length)</div>
+            <div class="mono" style="font-size: 1.4rem; color: var(--amber); font-weight: 700;" id="len-tfidf">10.0</div>
+          </div>
+          <div class="len-box" style="border-color: var(--pink);">
+            <div style="font-size: 0.78rem; color: var(--text-muted);">BM25 Score (Adjusted for Length)</div>
+            <div class="mono" style="font-size: 1.4rem; color: var(--pink); font-weight: 700;" id="len-bm25">2.35</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCENE 6: VOCABULARY MISMATCH -->
+    <section id="scene-6">
+      <span class="section-tag">06 // The Lexical Wall</span>
+      <h2 class="section-title">Where the Retrieval Journey Leads Next</h2>
+      <p class="section-desc">
+        Even with a smart algorithm like BM25, lexical search only matches <em>exact spelling</em>, not actual meaning. Try searching for <strong>"mental shortcuts"</strong> below to see the <strong>vocabulary mismatch problem</strong> in action.
+      </p>
+
+      <div class="lab-card">
+        <div class="lab-header">
+          <div class="lab-title">Break the Lexical Search Engine</div>
+          <div style="display:flex; gap:0.5rem;">
+            <button class="btn btn-outline mismatch-preset" data-q="mental shortcuts">Try "mental shortcuts"</button>
+            <button class="btn btn-outline mismatch-preset" data-q="heuristics">Try "heuristics"</button>
+          </div>
+        </div>
+
+        <div class="search-bar-wrap">
+          <input type="text" id="mismatch-input" class="search-input" value="mental shortcuts" placeholder="Search Thinking, Fast and Slow..." />
+          <button class="btn btn-pink" id="mismatch-btn">Run BM25 Search</button>
+        </div>
+
+        <div class="excerpt-box" id="excerpt-box">
+          <strong style="color: var(--text-main);">Indexed Excerpt (Thinking, Fast and Slow):</strong><br/>
+          "When faced with a difficult question, System 1 relies on fast <em>heuristics</em> and <em>intuition</em> to substitute an easier question, avoiding slow analytical effort."
+        </div>
+
+        <div id="mismatch-alert" class="alert-box"></div>
+      </div>
+
+      <!-- Part 2 Teaser -->
+      <div class="teaser-card">
+        <span class="badge" style="margin-bottom: 0.75rem;">Up Next // Part 2</span>
+        <h3 style="font-size: 1.6rem; margin-bottom: 0.6rem;">Teaching Computers to Understand Meaning</h3>
+        <p style="color: var(--text-muted); max-width: 620px; margin: 0 auto;">
+          In Part 2 of this series, we'll explore how AI solved the vocabulary mismatch problem using <strong>Semantic Search</strong>, <strong>Vector Embeddings</strong>, and <strong>Cosine Similarity</strong>—and how information retrieval merged with Large Language Models to give us <strong>RAG</strong>.
+        </p>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    The RAG Deep Dive — Flying Higher AI   </footer>
+
+  <script>
+    /* =========================================
+       SCROLL SPY FOR STICKY TIMELINE
+    ========================================= */
+    const sections = document.querySelectorAll('section');
+    const navLinks = document.querySelectorAll('.nav-step');
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          navLinks.forEach(link => {
+            link.classList.toggle('active', link.getAttribute('href') === '#' + entry.target.id);
+          });
+        }
+      });
+    }, { rootMargin: '-35% 0px -55% 0px' });
+
+    sections.forEach(sec => observer.observe(sec));
+
+    /* =========================================
+       SCENE 1: LIBRARY SHELF SCAN
+    ========================================= */
+    const scanBtn = document.getElementById('scan-shelf-btn');
+    const libraryLab = document.getElementById('library-lab');
+    scanBtn.addEventListener('click', () => {
+      const isScanned = libraryLab.classList.toggle('scanned');
+      scanBtn.textContent = isScanned ? 'Reset Shelf' : 'Scan Shelf for Relevance';
+    });
+
+    /* =========================================
+       DATA FOR SCENES 2 & 3
+    ========================================= */
+    const books = [
+      { id: 'B1', title: 'Thinking, Fast and Slow', text: 'Intuition shapes bias' },
+      { id: 'B2', title: 'The Ideological Brain', text: 'Bias shapes politics' },
+      { id: 'B3', title: 'Idea of the Brain', text: 'Evolution of the brain' },
+      { id: 'B4', title: 'How the Mind Works', text: 'Mind controls behavior' }
+    ];
+
+    const invertedIndex = [
+      { term: 'intuition', docs: ['B1'] },
+      { term: 'shapes', docs: ['B1', 'B2'] },
+      { term: 'bias', docs: ['B1', 'B2'] },
+      { term: 'politics', docs: ['B2'] },
+      { term: 'evolution', docs: ['B3'] },
+      { term: 'brain', docs: ['B3'] },
+      { term: 'mind', docs: ['B4'] },
+      { term: 'controls', docs: ['B4'] },
+      { term: 'behavior', docs: ['B4'] }
+    ];
+
+    /* =========================================
+       SCENE 2: INVERTED INDEX INTERACTIVE
+    ========================================= */
+    const booksContainer = document.getElementById('books-container');
+    const indexTbody = document.getElementById('index-tbody');
+
+    books.forEach(b => {
+      const div = document.createElement('div');
+      div.className = 'doc-item';
+      div.dataset.docId = b.id;
+
+      const tokensHtml = b.text.split(' ').map(word => {
+        const clean = word.toLowerCase();
+        return `<span class="doc-token" data-term="${clean}">${word}</span>`;
+      }).join(' ');
+
+      div.innerHTML = `<div class="doc-id">${b.id} — ${b.title}</div><div>${tokensHtml}</div>`;
+      booksContainer.appendChild(div);
+    });
+
+    invertedIndex.forEach(row => {
+      const tr = document.createElement('tr');
+      tr.className = 'index-row';
+      tr.dataset.term = row.term;
+      const pills = row.docs.map(d => `<span class="pointer-pill">${d}</span>`).join('');
+      tr.innerHTML = `<td class="mono">${row.term}</td><td>${pills}</td>`;
+      indexTbody.appendChild(tr);
+    });
+
+    function highlightTerm(term) {
+      document.querySelectorAll('.index-row').forEach(r => r.classList.toggle('active', r.dataset.term === term));
+      document.querySelectorAll('.doc-token').forEach(t => t.classList.toggle('active', t.dataset.term === term));
+      document.querySelectorAll('.doc-item').forEach(d => {
+        const entry = invertedIndex.find(i => i.term === term);
+        d.classList.toggle('doc-highlight', entry ? entry.docs.includes(d.dataset.docId) : false);
+      });
+    }
+
+    document.querySelectorAll('.index-row, .doc-token').forEach(el => {
+      el.addEventListener('mouseenter', () => highlightTerm(el.dataset.term));
+      el.addEventListener('click', () => highlightTerm(el.dataset.term));
+    });
+
+    document.getElementById('clear-index-btn').addEventListener('click', () => highlightTerm(null));
+
+    /* =========================================
+       SCENE 3: BOOLEAN RETRIEVAL PLAYGROUND
+    ========================================= */
+    const t1Select = document.getElementById('bool-t1');
+    const t2Select = document.getElementById('bool-t2');
+    const opSelect = document.getElementById('bool-op');
+    const boolResults = document.getElementById('bool-results');
+
+    invertedIndex.forEach(item => {
+      t1Select.add(new Option(item.term, item.term));
+      t2Select.add(new Option(item.term, item.term));
+    });
+    t1Select.value = 'bias';
+    t2Select.value = 'shapes';
+
+    function runBooleanQuery() {
+      const t1 = t1Select.value;
+      const t2 = t2Select.value;
+      const op = opSelect.value;
+
+      const set1 = new Set((invertedIndex.find(i => i.term === t1) || { docs: [] }).docs);
+      const set2 = new Set((invertedIndex.find(i => i.term === t2) || { docs: [] }).docs);
+
+      boolResults.innerHTML = '';
+      books.forEach(b => {
+        const has1 = set1.has(b.id);
+        const has2 = set2.has(b.id);
+        let match = false;
+        if (op === 'AND') match = has1 && has2;
+        if (op === 'OR') match = has1 || has2;
+        if (op === 'NOT') match = has1 && !has2;
+
+        const card = document.createElement('div');
+        card.className = `bool-card ${match ? 'matched' : 'dimmed'}`;
+        card.innerHTML = `
+          <span class="match-tag">${match ? 'MATCH' : 'NO MATCH'}</span>
+          <div class="doc-id">${b.id}</div>
+          <div style="font-weight:600; font-size:0.92rem; margin-bottom:0.25rem;">${b.title}</div>
+          <div style="font-size:0.82rem; color:var(--text-muted);">"${b.text}"</div>
+        `;
+        boolResults.appendChild(card);
+      });
+    }
+
+    [t1Select, t2Select, opSelect].forEach(el => el.addEventListener('change', runBooleanQuery));
+    document.querySelectorAll('.bool-preset').forEach(btn => {
+      btn.addEventListener('click', () => {
+        t1Select.value = btn.dataset.t1;
+        opSelect.value = btn.dataset.op;
+        t2Select.value = btn.dataset.t2;
+        runBooleanQuery();
+      });
+    });
+    runBooleanQuery();
+
+    /* =========================================
+       SCENE 4: TF-IDF VISUALIZER
+    ========================================= */
+    const tfidfData = {
+      intuition: { tf: 10, idf: 2.4, idfLabel: 'High (2.40)', insight: 'Rare, specific words like "intuition" carry strong weight and push relevant books to the top.' },
+      brain:     { tf: 10, idf: 0.7, idfLabel: 'Low (0.70)', insight: '"brain" appears in almost every cognitive science book, so IDF lowers its score.' },
+      the:       { tf: 10, idf: 0.05, idfLabel: 'Near Zero (0.05)', insight: 'Common stop-words like "the" appear everywhere and get almost zero relevance weight.' }
+    };
+
+    let currentWord = 'intuition';
+    let isSpammed = false;
+
+    function updateTfIdf() {
+      const data = tfidfData[currentWord];
+      const tf = isSpammed ? 50 : data.tf;
+      const score = (tf * data.idf).toFixed(1);
+
+      document.getElementById('tf-val').textContent = `${tf} mentions`;
+      document.getElementById('tf-bar').style.width = `${Math.min(100, tf * 2)}%`;
+
+      document.getElementById('idf-val').textContent = data.idfLabel;
+      document.getElementById('idf-bar').style.width = `${Math.min(100, (data.idf / 2.5) * 100)}%`;
+
+      document.getElementById('tfidf-formula').textContent = `${tf} × ${data.idf}`;
+      document.getElementById('total-bar').style.width = `${Math.min(100, (score / 120) * 100)}%`;
+      document.getElementById('tfidf-score').textContent = score;
+
+      document.getElementById('tfidf-insight').textContent = isSpammed
+        ? `Flaw exposed! Repeating "${currentWord}" 50 times shoots the TF-IDF score up linearly—even though the book isn't 5x more relevant.`
+        : data.insight;
+    }
+
+    document.querySelectorAll('.tfidf-word').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tfidf-word').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentWord = btn.dataset.word;
+        isSpammed = false;
+        updateTfIdf();
+      });
+    });
+
+    document.getElementById('spam-btn').addEventListener('click', () => {
+      isSpammed = !isSpammed;
+      document.getElementById('spam-btn').textContent = isSpammed ? 'Reset Mentions (10x)' : 'Spam Keyword (50x)';
+      updateTfIdf();
+    });
+    updateTfIdf();
+
+    /* =========================================
+       SCENE 5: BM25 SATURATION & LENGTH LAB
+    ========================================= */
+    const bm25Slider = document.getElementById('bm25-slider');
+    const bm25Svg = document.getElementById('bm25-svg');
+    let docLengthMode = 'short';
+
+    function calcBM25(tf, lengthMode) {
+      const k1 = 1.5;
+      const b = 0.75;
+      const dlRatio = lengthMode === 'short' ? 0.5 : 2.5; // short article vs 500-page book
+      return (tf * (k1 + 1)) / (tf + k1 * (1 - b + b * dlRatio));
+    }
+
+    function drawBM25Graph() {
+      const currentTf = parseInt(bm25Slider.value, 10);
+      document.getElementById('bm25-tf-label').textContent = currentTf;
+
+      const W = 600, H = 200, padL = 40, padB = 25, padT = 15, padR = 20;
+      const maxTf = 50;
+      const maxY = 12; // visual scale
+
+      const xPos = tf => padL + ((tf - 1) / (maxTf - 1)) * (W - padL - padR);
+      const yPos = val => (H - padB) - (Math.min(val, maxY) / maxY) * (H - padB - padT);
+
+      let tfidfPts = [];
+      let bm25Pts = [];
+
+      for (let t = 1; t <= maxTf; t++) {
+        const tfidfVal = t * 0.24; // scaled linear
+        const bm25Val = calcBM25(t, docLengthMode) * 2.2; // scaled for visual comparison
+        tfidfPts.push(`${xPos(t)},${yPos(tfidfVal)}`);
+        bm25Pts.push(`${xPos(t)},${yPos(bm25Val)}`);
+      }
+
+      const curTfIdfY = yPos(currentTf * 0.24);
+      const curBm25Y = yPos(calcBM25(currentTf, docLengthMode) * 2.2);
+      const curX = xPos(currentTf);
+
+      bm25Svg.innerHTML = `
+        <!-- Axes -->
+        <line x1="${padL}" y1="${H - padB}" x2="${W - padR}" y2="${H - padB}" stroke="rgba(255,255,255,0.15)" stroke-width="1"/>
+        <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${H - padB}" stroke="rgba(255,255,255,0.15)" stroke-width="1"/>
+        <text x="${W / 2}" y="${H - 4}" fill="#9E96B8" font-size="11" text-anchor="middle" font-family="JetBrains Mono">Keyword Mentions (1 → 50)</text>
+
+        <!-- Vertical marker -->
+        <line x1="${curX}" y1="${padT}" x2="${curX}" y2="${H - padB}" stroke="rgba(255,42,133,0.35)" stroke-dasharray="4 4"/>
+
+        <!-- TF-IDF Line -->
+        <polyline fill="none" stroke="#F59E0B" stroke-width="2.5" points="${tfidfPts.join(' ')}"/>
+
+        <!-- BM25 Curve -->
+        <polyline fill="none" stroke="#FF2A85" stroke-width="3" points="${bm25Pts.join(' ')}"/>
+
+        <!-- Active Dots -->
+        <circle cx="${curX}" cy="${curTfIdfY}" r="5.5" fill="#F59E0B" stroke="#0B0813" stroke-width="2"/>
+        <circle cx="${curX}" cy="${curBm25Y}" r="6" fill="#FF2A85" stroke="#fff" stroke-width="2"/>
+      `;
+
+      // Update length comparison numbers
+      document.getElementById('len-tfidf').textContent = (currentTf * 1.0).toFixed(1);
+      document.getElementById('len-bm25').textContent = calcBM25(currentTf, docLengthMode).toFixed(2);
+    }
+
+    bm25Slider.addEventListener('input', drawBM25Graph);
+    document.querySelectorAll('.len-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.len-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        docLengthMode = btn.dataset.len;
+        drawBM25Graph();
+      });
+    });
+    drawBM25Graph();
+
+    /* =========================================
+       SCENE 6: VOCABULARY MISMATCH
+    ========================================= */
+    const mismatchInput = document.getElementById('mismatch-input');
+    const mismatchBtn = document.getElementById('mismatch-btn');
+    const mismatchAlert = document.getElementById('mismatch-alert');
+    const rawExcerpt = "When faced with a difficult question, System 1 relies on fast heuristics and intuition to substitute an easier question, avoiding slow analytical effort.";
+
+    function runMismatchSearch() {
+      const q = mismatchInput.value.trim().toLowerCase();
+      if (!q) return;
+
+      const words = q.split(/\s+/).filter(Boolean);
+      const excerptLower = rawExcerpt.toLowerCase();
+      const matched = words.filter(w => excerptLower.includes(w));
+
+      if (matched.length === 0) {
+        mismatchAlert.className = 'alert-box alert-mismatch';
+        mismatchAlert.innerHTML = `⚠ 0 MATCHES FOUND — VOCABULARY MISMATCH.<br/>BM25 searched for exact spelling "${q}", but the book used "heuristics" and "intuition" instead.`;
+      } else {
+        mismatchAlert.className = 'alert-box alert-found';
+        mismatchAlert.innerHTML = `✓ EXACT KEYWORD MATCH FOUND: [${matched.join(', ')}] — Lexical search works when the exact words match!`;
+      }
+    }
+
+    mismatchBtn.addEventListener('click', runMismatchSearch);
+    mismatchInput.addEventListener('keydown', e => { if (e.key === 'Enter') runMismatchSearch(); });
+    document.querySelectorAll('.mismatch-preset').forEach(btn => {
+      btn.addEventListener('click', () => {
+        mismatchInput.value = btn.dataset.q;
+        runMismatchSearch();
+      });
+    });
+  </script>
+</body>
+</html>
