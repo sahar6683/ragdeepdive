@@ -707,9 +707,38 @@
       color: var(--text-muted);
       font-size: 0.82rem;
     }
+  
+/* Series navigation — intentionally separate from the article's sticky section timeline. */
+.series-nav{position:relative;z-index:2;background:rgba(11,8,19,.94);border-bottom:1px solid var(--border);box-shadow:0 8px 24px rgba(0,0,0,.18);padding:10px 1rem}
+.series-nav-inner{max-width:1040px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.series-brand{font-family:var(--display,'Space Grotesk',sans-serif);font-weight:700;color:var(--text-main);text-decoration:none;letter-spacing:-.02em;white-space:nowrap}
+.series-links{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.series-link{display:inline-flex;align-items:center;gap:7px;padding:7px 11px;border:1px solid transparent;border-radius:999px;text-decoration:none;color:var(--text-muted);font-size:.78rem;font-weight:600;white-space:nowrap;transition:background .2s,border-color .2s,color .2s,box-shadow .2s}
+.series-link:hover{color:var(--text-main);background:rgba(255,255,255,.06)}
+.series-link[aria-current="page"]{color:#fff;background:rgba(255,42,133,.15);border-color:var(--pink);box-shadow:0 0 13px var(--pink-glow,rgba(255,42,133,.35))}
+.series-link:focus-visible,.series-brand:focus-visible,.series-bottom-link:focus-visible{outline:2px solid var(--pink);outline-offset:3px}
+.series-link .series-dot{height:6px;width:6px;border-radius:50%;background:var(--text-muted)}
+.series-link[aria-current="page"] .series-dot{background:var(--pink);box-shadow:0 0 8px var(--pink)}
+.series-bottom-nav{max-width:980px;margin:0 auto 22px;padding:0 1.5rem}
+.series-bottom-inner{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px;background:linear-gradient(135deg,rgba(255,42,133,.09),rgba(133,112,255,.11));border:1px solid var(--border);border-radius:13px}
+.series-bottom-link{display:inline-flex;align-items:center;gap:8px;color:var(--text-main);text-decoration:none;font-size:.86rem;font-weight:600;padding:8px 10px;border-radius:8px;transition:background .2s,color .2s}
+.series-bottom-link:hover{background:rgba(255,255,255,.07);color:#fff}
+.series-bottom-home{color:var(--pink)}
+@media(max-width:600px){.series-nav{padding:9px 12px}.series-nav-inner{justify-content:center}.series-links{justify-content:center;gap:3px}.series-link{padding:7px 9px;font-size:.74rem}.series-bottom-nav{padding:0 17px}.series-bottom-inner{justify-content:center}.series-bottom-link{font-size:.8rem}}
+
   </style>
 </head>
 <body>
+<!-- Series navigation. To add a future part, copy a series-link below, set its href to the new relative filename, and update the label; mark the current page with aria-current="page". -->
+<nav class="series-nav" aria-label="The RAG Deep Dive series">
+  <div class="series-nav-inner">
+    <a class="series-brand" href="index.html">The RAG Deep Dive <span style="font:10px var(--mono,'JetBrains Mono',monospace);color:var(--text-muted)">/ HOME</span></a>
+    <div class="series-links">
+      <a class="series-link" href="part1.html" aria-current="page"><span class="series-dot" aria-hidden="true"></span>Part 1</a>
+      <a class="series-link" href="part2.html"><span class="series-dot" aria-hidden="true"></span>Part 2</a>
+    </div>
+  </div>
+</nav>
 
   <!-- Sticky Evolution Timeline -->
   <nav class="timeline-nav" aria-label="Evolution Timeline">
@@ -993,7 +1022,14 @@
 
   </main>
 
-  <footer>
+  <!-- Bottom series navigation: add a Previous link here when a preceding article exists. -->
+<nav class="series-bottom-nav" aria-label="Article navigation">
+  <div class="series-bottom-inner">
+    <a class="series-bottom-link series-bottom-home" href="index.html">← Series home</a>
+    <a class="series-bottom-link" href="part2.html">Next: Part 2 →</a>
+  </div>
+</nav>
+<footer>
     The RAG Deep Dive — Flying Higher AI   </footer>
 
   <script>
@@ -1305,5 +1341,6 @@
       });
     });
   </script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"8607d2a720d14b038279025b2b5a82e5","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
