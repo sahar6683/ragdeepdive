@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="The RAG Deep Dive: interactive field guides to the evolution of information retrieval, semantic search, and RAG.">
+  <title>The RAG Deep Dive</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{--bg-midnight:#0B0813;--bg-slate:#161224;--bg-slate-light:#1F1A33;--pink:#FF2A85;--pink-glow:rgba(255,42,133,.35);--purple:#8570FF;--text-main:#F3F0FF;--text-muted:#9E96B8;--border:rgba(133,112,255,.2);--mono:'JetBrains Mono',monospace;--display:'Space Grotesk',sans-serif}
+    *{box-sizing:border-box;margin:0;padding:0}html{scroll-behavior:smooth}body{min-height:100vh;background:var(--bg-midnight);color:var(--text-main);font:16px/1.68 Inter,-apple-system,BlinkMacSystemFont,sans-serif;background-image:radial-gradient(circle at 12% 8%,rgba(255,42,133,.09),transparent 30%),radial-gradient(circle at 90% 34%,rgba(133,112,255,.09),transparent 35%),linear-gradient(rgba(133,112,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(133,112,255,.025) 1px,transparent 1px);background-size:auto,auto,40px 40px,40px 40px}
+    h1,h2,h3{font-family:var(--display);letter-spacing:-.03em;line-height:1.15}a{color:inherit}.container{width:min(980px,100%);margin:0 auto;padding:0 24px}
+    .series-nav{position:relative;z-index:2;background:rgba(11,8,19,.94);border-bottom:1px solid var(--border);padding:10px 1rem}.series-nav-inner{max-width:1040px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.series-brand{font-family:var(--display);font-weight:700;text-decoration:none;white-space:nowrap}.series-links{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.series-link{display:inline-flex;align-items:center;gap:7px;padding:7px 11px;border:1px solid transparent;border-radius:999px;text-decoration:none;color:var(--text-muted);font-size:.78rem;font-weight:600;white-space:nowrap;transition:.2s}.series-link:hover{color:var(--text-main);background:#ffffff0f}.series-link[aria-current="page"]{color:white;background:#ff2a8526;border-color:var(--pink);box-shadow:0 0 13px var(--pink-glow)}.series-link:focus-visible,.series-brand:focus-visible,.card:focus-visible{outline:2px solid var(--pink);outline-offset:3px}.series-dot{height:6px;width:6px;border-radius:50%;background:var(--pink);box-shadow:0 0 8px var(--pink)}
+    .hero{padding:clamp(64px,10vw,108px) 0 46px;text-align:center}.eyebrow{font:600 .72rem var(--mono);letter-spacing:.15em;text-transform:uppercase;color:var(--pink);display:inline-block;padding:7px 13px;border:1px solid #ff2a8566;border-radius:999px;background:#ff2a8514;margin-bottom:20px}.hero h1{font-size:clamp(2.7rem,7vw,5rem);max-width:850px;margin:0 auto 19px;background:linear-gradient(115deg,#fff 34%,#c8bcff 66%,var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent}.hero p{max-width:735px;margin:0 auto;color:var(--text-muted);font-size:clamp(1rem,2vw,1.15rem)}.hero .series-note{font:11px var(--mono);letter-spacing:.15em;color:#6e6686;margin-top:35px}
+    .reading-path{padding:18px 0 90px}.path-head{display:flex;align-items:end;justify-content:space-between;gap:16px;margin:0 0 17px}.path-head h2{font-size:1.3rem}.path-head span{font:10px var(--mono);letter-spacing:.12em;color:var(--text-muted)}.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.card{position:relative;display:flex;flex-direction:column;min-height:250px;padding:25px;text-decoration:none;background:linear-gradient(145deg,rgba(31,26,51,.96),rgba(22,18,36,.96));border:1px solid var(--border);border-radius:16px;box-shadow:0 18px 48px #0005;overflow:hidden;transition:transform .25s,border-color .25s,box-shadow .25s}.card:before{content:"";position:absolute;top:0;left:8%;right:8%;height:1px;background:linear-gradient(90deg,transparent,#8570ff88,transparent)}.card:hover{transform:translateY(-4px);border-color:var(--pink);box-shadow:0 20px 52px #0007,0 0 24px #ff2a8517}.card-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:23px}.card-index{font:11px var(--mono);color:var(--pink);letter-spacing:.12em}.card-arrow{font-size:1.2rem;color:var(--purple);transition:transform .2s}.card:hover .card-arrow{transform:translate(3px,-3px);color:var(--pink)}.card h3{font-size:clamp(1.25rem,2.2vw,1.6rem);margin-bottom:12px}.card p{font-size:.9rem;color:var(--text-muted);max-width:48ch}.card-topic{margin-top:auto;padding-top:22px;font:10px var(--mono);letter-spacing:.1em;color:#82799f;text-transform:uppercase}.footer{padding:0 20px 32px;text-align:center;color:#6e6686;font:10px var(--mono);letter-spacing:.14em}
+    @media(max-width:640px){.container{padding:0 17px}.series-nav-inner{justify-content:center}.series-links{justify-content:center;gap:3px}.series-link{padding:7px 9px;font-size:.74rem}.hero{padding-top:62px}.cards{grid-template-columns:1fr}.card{min-height:225px;padding:21px}.path-head{align-items:start;flex-direction:column;gap:4px}}
+    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition-duration:.01ms!important}}
+  </style>
+</head>
+<body>
+  <nav class="series-nav" aria-label="The RAG Deep Dive series">
+    <div class="series-nav-inner">
+      <a class="series-brand" href="index.html">The RAG Deep Dive</a>
+      <div class="series-links">
+        <a class="series-link" href="index.html" aria-current="page"><span class="series-dot" aria-hidden="true"></span>Home</a>
+        <a class="series-link" href="part1.html">Part 1</a>
+        <a class="series-link" href="part2.html">Part 2</a>
+      </div>
+    </div>
+  </nav>
+  <header class="hero container">
+    <span class="eyebrow">INTERACTIVE FIELD GUIDES · SEARCH &amp; RAG</span>
+    <h1>The RAG Deep Dive</h1>
+    <p>Trace how information retrieval evolved from exact keyword matching to meaning-aware search. Through interactive experiments, the series connects inverted indexes, TF-IDF and BM25 with vector embeddings, dense retrieval, and the retrieval step in RAG.</p>
+    <p class="series-note">A TWO-PART EXPLORATION · FROM WORDS TO MEANING</p>
+  </header>
+  <main class="reading-path container">
+    <div class="path-head"><h2>Choose a chapter</h2><span>01 — 02 &nbsp; / &nbsp; THE READING PATH</span></div>
+    <div class="cards">
+      <a class="card" href="part1.html">
+        <div class="card-top"><span class="card-index">PART 01 · FOUNDATIONS</span><span class="card-arrow" aria-hidden="true">↗</span></div>
+        <h3>The RAG Deep Dive: Tracing the Evolution of Search - Part 1</h3>
+        <p>Follow information retrieval from library shelves and inverted indexes through Boolean search, TF-IDF, and BM25, then see where keyword matching falls short.</p>
+        <span class="card-topic">LIBRARY · INDEX · BM25 · VOCABULARY MISMATCH</span>
+      </a>
+      <a class="card" href="part2.html">
+        <div class="card-top"><span class="card-index">PART 02 · SEMANTIC SEARCH</span><span class="card-arrow" aria-hidden="true">↗</span></div>
+        <h3>The RAG Deep Dive: Unlocking Semantic Search — Part 2</h3>
+        <p>Explore how vector embeddings and cosine similarity capture semantic relationships, compare dense retrieval with lexical search, and see how retrieval grounds answers in a RAG pipeline.</p>
+        <span class="card-topic">VECTORS · SIMILARITY · DENSE RETRIEVAL · RAG</span>
+      </a>
+      <!-- FUTURE PART TEMPLATE: duplicate this whole card, replace the index, title, href, description, and topic label. Keep href as the new relative filename (for example, part3.html).
+      <a class="card" href="part3.html">
+        <div class="card-top"><span class="card-index">PART 03 · TOPIC</span><span class="card-arrow" aria-hidden="true">↗</span></div>
+        <h3>Article title for Part 3</h3>
+        <p>One concise sentence describing the article, based on its actual content.</p>
+        <span class="card-topic">TOPIC · TOPIC · TOPIC</span>
+      </a>
+      -->
+    </div>
+  </main>
+  <footer class="footer">THE RAG DEEP DIVE · FROM KEYWORDS TO MEANING</footer>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"8607d2a720d14b038279025b2b5a82e5","spa":2}' crossorigin="anonymous"></script>
+</body>
+</html>
