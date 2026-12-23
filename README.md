@@ -1,8 +1,8 @@
 <div align="center">
 
-# The RAG Deep Dive
+# The RAG Deep Dive - A Five-Part Journey
 
-### An illustrated five-part guide to retrieval-augmented generation
+### From Foundations to Advanced Architectures 
 
 [![RAG search evolution](assets/images/part-1/part-1-mainimage.webp)](chapters/part-1-evolution-of-search.md)
 
@@ -22,11 +22,11 @@ The RAG Deep Dive follows the evolution of information retrieval into modern ret
 
 | Chapter | What you’ll learn |
 |---|---|
-| [Part 1: Tracing the Evolution of Search](chapters/part-1-evolution-of-search.md) | Understanding the history of information retrieval, from early keyword matching to the algorithms still used in RAG today. |
-| [Part 2: From Keywords to Meaning](chapters/part-2-semantic-search.md) | Exploring vector space models, dense retrieval, and how semantic search teams up with LLMs to form RAG. |
-| [Part 3: Ingestion, Chunking, and Retrieval](chapters/part-3-ingestion-and-retrieval.md) | Breaking down the core engineering mechanisms of RAG, from data ingestion and chunking to vector databases and multi-stage retrieval. |
-| [Part 4: From Naive to Advanced RAG](chapters/part-4-naive-to-advanced-rag.md) | Understanding where basic RAG pipelines break down, and how pre-retrieval, retrieval, and post-retrieval techniques make them production-ready. |
-| [Part 5: Designing the Right RAG Architecture](chapters/part-5-rag-architectures.md) | Exploring Modular RAG, Agentic RAG, GraphRAG, and Multimodal RAG to choose the right architecture for your problem. |
+| 1️⃣ [Part 1: Tracing the Evolution of Search](chapters/part-1-evolution-of-search.md) | Understanding the history of information retrieval, from early keyword matching to the algorithms still used in RAG today. |
+| 2️⃣ [Part 2: From Keywords to Meaning](chapters/part-2-semantic-search.md) | Exploring vector space models, dense retrieval, and how semantic search teams up with LLMs to form RAG. |
+| 3️⃣ [Part 3: Ingestion, Chunking, and Retrieval](chapters/part-3-ingestion-and-retrieval.md) | Breaking down the core engineering mechanisms of RAG, from data ingestion and chunking to vector databases and multi-stage retrieval. |
+| 4️⃣ [Part 4: From Naive to Advanced RAG](chapters/part-4-naive-to-advanced-rag.md) | Understanding where basic RAG pipelines break down, and how pre-retrieval, retrieval, and post-retrieval techniques make them production-ready. |
+| 5️⃣ [Part 5: Designing the Right RAG Architecture](chapters/part-5-rag-architectures.md) | Exploring Modular RAG, Agentic RAG, GraphRAG, and Multimodal RAG to choose the right architecture for your problem. |
 
 ## Visual highlights
 
