@@ -5,7 +5,7 @@
 | ← [Previous: Part 2](part-2-semantic-search.md) | [Table of Contents](../README.md) | [Next: Part 4 →](part-4-naive-to-advanced-rag.md) |
 
 ---
-
+![Part 3: Ingestion, Embeddings & Retrieval](../assets/images/part-3/part-3-mainimage.png)
 ## How RAG Actually Works
 
 In Part 1, we discussed the evolution of information retrieval and the
@@ -278,7 +278,7 @@ In our next part, we’ll explore the different types of RAG from Naive
 RAG to advanced and modular RAG, including approaches such as GraphRAG,
 and see how they are applied in real-world systems.
 
-
+> 📖 **Read the original article on Substack:** [The RAG Deep Dive — Part 3: Ingestion, Chunking & Retrieval](https://sgflyinghigherai.substack.com/p/the-rag-deep-dive-ingestion-chunking)
 ---
 
 | ← [Previous: Part 2](part-2-semantic-search.md) | [Table of Contents](../README.md) | [Next: Part 4 →](part-4-naive-to-advanced-rag.md) |
