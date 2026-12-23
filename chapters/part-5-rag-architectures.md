@@ -5,7 +5,7 @@
 | ← [Previous: Part 4](part-4-naive-to-advanced-rag.md) | [Table of Contents](../README.md) | [Back to Table of Contents →](../README.md) |
 
 ---
-
+![Part 5: Modern RAG Architectures](../assets/images/part-5/part-5-mainimage.png)
 ## Moving Beyond the Standard RAG Pipeline
 
 In the previous part of *The RAG Deep Dive*, we discussed the
@@ -287,7 +287,7 @@ The goal isn't to build the most complex RAG system, but to build the
 one that provides the most accurate, reliable, and efficient results for
 the task at hand.
 
-
+> 📖 **Read the original article on Substack:** [The RAG Deep Dive — Part 5: Designing the Right RAG Architecture](https://sgflyinghigherai.substack.com/p/the-rag-deep-dive-designing-the-right)
 ---
 
 | ← [Previous: Part 4](part-4-naive-to-advanced-rag.md) | [Table of Contents](../README.md) | [Back to Table of Contents →](../README.md) |
