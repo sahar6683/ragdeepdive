@@ -1,7 +1,13 @@
 <div align="center">
 
 # The RAG Deep Dive - A Five-Part Journey
-
+![Series](https://img.shields.io/badge/series-5%20parts-blue)
+![Visuals](https://img.shields.io/badge/visuals-39%20diagrams-purple)
+![Topic](https://img.shields.io/badge/topic-RAG%20%26%20Search-blueviolet)
+![Status](https://img.shields.io/badge/status-complete-brightgreen)
+[![Substack](https://img.shields.io/badge/Substack-Flying%20Higher%20AI-FF6719?logo=substack&logoColor=white)](https://sgflyinghigherai.substack.com/)
+![License](https://img.shields.io/badge/license-MIT-green)
+![PRs](https://img.shields.io/badge/PRs-welcome-brightgreen)
 ### From Foundations to Advanced Architectures 
 
 ![The RAG Deep Dive: Five-Part Journey](assets/images/The%20RAG%20Deep%20Dive_%20Five-Part%20Journey.png)
