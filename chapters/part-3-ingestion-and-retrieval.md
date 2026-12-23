@@ -6,9 +6,6 @@
 
 ---
 
-from data ingestion and chunking to vector databases and multi-stage
-  retrieval.
-
 ## How RAG Actually Works
 
 In Part 1, we discussed the evolution of information retrieval and the
