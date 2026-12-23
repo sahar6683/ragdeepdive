@@ -57,6 +57,59 @@ By the end, you'll have a broader understanding of the components, techniques, a
 - **RAG Engineering:** Data Ingestion, Chunking, Vector Databases, Metadata Filtering, Hybrid Search, RRF, Reranking
 - **Advanced RAG:** Query Rewriting, Query Decomposition, HyDE, Multi-Query Retrieval, Iterative Retrieval, Multi-Hop Retrieval, Context Compression, Grounding
 - **Modern Architectures:** Modular RAG, Agentic RAG, Knowledge Graphs, GraphRAG, Multimodal RAG
+## The Learning Journey
+
+Follow the evolution of RAG through five connected stages, from the foundations of information retrieval to designing modern RAG architectures.
+
+```text
+┌─────────────────────┐
+│  01. INFORMATION    │
+│      RETRIEVAL      │
+│                     │
+│  Search foundations │
+│  TF-IDF · BM25      │
+└──────────┬──────────┘
+           ↓
+┌─────────────────────┐
+│  02. SEMANTIC       │
+│      SEARCH         │
+│                     │
+│  Embeddings         │
+│  Vector similarity  │
+└──────────┬──────────┘
+           ↓
+┌──────────────────────┐
+│  03. RAG ENGINEERING │
+│                      │
+│  Ingestion           │
+│  Chunking · Retrieval│
+└──────────┬───────────┘
+           ↓
+┌───────────────────────┐
+│  04. ADVANCED RAG     │
+│                       │
+│  Query optimization   │
+│  Reranking · Grounding│
+└──────────┬────────────┘
+           ↓
+┌─────────────────────┐
+│  05. MODERN RAG     │
+│     ARCHITECTURES   │
+│                     │
+│  Modular · Agentic  │
+│  Graph · Multimodal │
+└─────────────────────┘
+```
+
+| Stage | What You'll Explore | Key Takeaway |
+|:---|:---|:---|
+| **01 · Information Retrieval** | Search fundamentals, inverted indexes, TF-IDF, and BM25. | How machines find relevant information. |
+| **02 · Semantic Search** | Embeddings, vector representations, and similarity search. | How machines find information by meaning. |
+| **03 · RAG Engineering** | Ingestion, chunking, vector databases, hybrid retrieval, and reranking. | How the components come together to build a RAG pipeline. |
+| **04 · Advanced RAG** | Query rewriting, HyDE, iterative retrieval, reranking, and context optimization. | How to improve retrieval quality and reliability. |
+| **05 · Modern Architectures** | Modular RAG, Agentic RAG, GraphRAG, and Multimodal RAG. | How to choose the right architecture for different problems. |
+
+**The End Goal:** Move from understanding how search works to understanding how to design, optimize, and choose modern RAG systems.
 
 ## About the author
 
