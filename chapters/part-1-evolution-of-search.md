@@ -199,12 +199,6 @@ semantic search, vector embeddings, and cosine similarity, and see how
 information retrieval finally merged with large language models to give
 us RAG.
 
-<span class="mark">Visit the interactive website to learn
-further:</span>
-
-**<span class="mark">[<u>https://sahar6683.github.io/ragdeepdive/part1.html</u>](https://sahar6683.github.io/ragdeepdive/part1.html)</span>**
-
-
 ---
 
 | ← [Previous: Table of Contents](../README.md) | [Table of Contents](../README.md) | [Next: Part 2 →](part-2-semantic-search.md) |
