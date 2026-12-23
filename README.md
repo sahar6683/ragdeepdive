@@ -4,7 +4,7 @@
 
 ### From Foundations to Advanced Architectures 
 
-![The RAG Deep Dive: Five-Part Journey](assets/The%20RAG%20Deep%20Dive_%20Five-Part%20Journey.png)
+![The RAG Deep Dive: Five-Part Journey](assets/images/The%20RAG%20Deep%20Dive_%20Five-Part%20Journey.png)
 
 **From the origins of search to modern RAG architectures**
 
