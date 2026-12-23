@@ -5,6 +5,7 @@
 | ← [Previous: Part 1](part-1-evolution-of-search.md) | [Table of Contents](../README.md) | [Next: Part 3 →](part-3-ingestion-and-retrieval.md) |
 
 ---
+![Part 2: From Keywords to Meaning](../assets/images/part-2/part-2-mainimage.png)
 
 ## When Keyword Search Falls Short
 
@@ -207,7 +208,7 @@ chunking, choosing embedding models, and storing our vectors.
 
 ![Part 2 Image 4 Rag Process Steps](../assets/images/part-2/part-2-image-4-rag-process-steps.png)
 
-
+> 📖 **Read the original article on Substack:** [The RAG Deep Dive — Part 2: Unlocking Semantic Search](https://sgflyinghigherai.substack.com/p/the-rag-deep-dive-unlocking-semantic)
 ---
 
 | ← [Previous: Part 1](part-1-evolution-of-search.md) | [Table of Contents](../README.md) | [Next: Part 3 →](part-3-ingestion-and-retrieval.md) |
