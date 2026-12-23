@@ -368,13 +368,7 @@ engineering?
 In the next part, I will explore other RAG architectures, including
 Modular RAG, GraphRAG, and Agentic RAG.
 
-
-### Advanced RAG animation
-
-[▶ Watch the Advanced RAG pipeline animation](../assets/videos/part-4-video-advanced-rag-animation-1800x1200.mp4)
-
-*GitHub video rendering can vary by client; use the link to open or download the MP4 if it does not play inline.*
-
+ 
 
 ---
 
