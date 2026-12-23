@@ -5,7 +5,7 @@
 | ← [Previous: Part 3](part-3-ingestion-and-retrieval.md) | [Table of Contents](../README.md) | [Next: Part 5 →](part-5-rag-architectures.md) |
 
 ---
-
+![Part 4: From Naive to Advanced RAG](../assets/images/part-4/part-4-mainimage.png)
 ## Beyond the Search Engine: Why RAG Architecture Matters 
 
 In Parts 1-3, I expanded on the evolution of information retrieval, key
@@ -368,7 +368,7 @@ engineering?
 In the next part, I will explore other RAG architectures, including
 Modular RAG, GraphRAG, and Agentic RAG.
 
- 
+> 📖 **Read the original article on Substack:** [The RAG Deep Dive — Part 4: From Naive to Advanced RAG](https://sgflyinghigherai.substack.com/p/the-rag-deep-dive-from-naive-to-advanced) 
 
 ---
 
