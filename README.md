@@ -37,8 +37,6 @@ The RAG Deep Dive follows the evolution of information retrieval into modern ret
 
 - `chapters/` — the five articles in GitHub-flavored Markdown
 - `assets/images/` — high-resolution chapter visuals
-- `assets/videos/` — the Advanced RAG animation used in Part 4
-
 ---
 
 <div align="center">
