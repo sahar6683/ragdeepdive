@@ -5,6 +5,7 @@
 | ← [Previous: Table of Contents](../README.md) | [Table of Contents](../README.md) | [Next: Part 2 →](part-2-semantic-search.md) |
 
 ---
+![Part 1: Tracing the Evolution of Search](../assets/images/part-1/part-1-mainimage.webp)
 
 ## Unpacking the World of RAG
 
@@ -199,6 +200,8 @@ semantic search, vector embeddings, and cosine similarity, and see how
 information retrieval finally merged with large language models to give
 us RAG.
 
+
+> 📖 **Read the original article on Substack:** [The RAG Deep Dive — Part 1: Tracing the Evolution of Search](https://sgflyinghigherai.substack.com/p/the-rag-deep-dive-tracing-the-evolution)
 ---
 
 | ← [Previous: Table of Contents](../README.md) | [Table of Contents](../README.md) | [Next: Part 2 →](part-2-semantic-search.md) |
